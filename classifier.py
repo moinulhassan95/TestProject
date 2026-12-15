@@ -50,13 +50,15 @@ def prompt_for(version, retry=False):
     prompt = PROMPT
     if version == "v2":
         prompt += """
-Sentiment evidence takes precedence over assumptions about severity.
-Use urgent only for an explicit deadline or request for immediate action.
-Use frustrated for expressed dissatisfaction, repeated failed attempts or a
-complaint about a concrete loss such as an incorrect charge. Otherwise default
-to neutral. A factual description of a malfunction alone is neutral.
-Examples: "The page goes blank" is neutral. "It failed again after three tries"
-is frustrated. "Please fix this before my meeting in ten minutes" is urgent."""
+For sentiment only, use these rules in order. Keep category and priority independent.
+1. Use urgent for explicit time pressure or a deadline. Words about how quickly
+a system behaves do not by themselves express a deadline.
+2. Use frustrated for stated dissatisfaction, repeated unsuccessful attempts,
+or a complaint about a concrete financial loss such as an incorrect debit.
+3. Otherwise default to neutral. A factual report of a malfunction, even one
+that blocks access, does not establish frustration. Do not invent emotions.
+Contrast: "The page closes as soon as I open it" is neutral. "I've tried three
+times and it still closes" is frustrated. "I need it before noon" is urgent."""
     elif version != "v1":
         raise ValueError("Unknown prompt version")
     if retry:

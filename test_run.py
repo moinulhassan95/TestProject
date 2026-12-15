@@ -79,6 +79,16 @@ class PipelineTests(unittest.TestCase):
         row.update(changes)
         return json.dumps(row)
 
+    def test_sentiment_guidance_is_v2_only(self):
+        for retry in (False, True):
+            baseline = prompt_for("v1", retry)
+            candidate = prompt_for("v2", retry)
+            self.assertTrue(candidate.startswith(PROMPT))
+            for rule in ("explicit time pressure or a deadline", "repeated unsuccessful attempts",
+                         "default to neutral", "does not establish frustration"):
+                self.assertIn(rule, candidate)
+                self.assertNotIn(rule, baseline)
+
     def test_prompt_versions(self):
         self.assertEqual(prompt_for("v1"), PROMPT)
         self.assertTrue(prompt_for("v2").startswith(PROMPT))
