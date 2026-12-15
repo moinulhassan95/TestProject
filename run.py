@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from classifier import VERSION, classify
-from evaluation import OPTIONS, decode, evaluate, report
+from evaluation import OPTIONS, decode, errors, evaluate, report
 
 
 def load_inputs():
@@ -46,7 +46,9 @@ def save(path, value):
     Path(path).write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf8")
 
 
-def run(provider, model):
+def run(provider, model, version=VERSION, retry=None):
+    if retry is None:
+        retry = version == "v2"
     print("LOAD_INPUTS")
     tickets, labels = load_inputs()
     if provider == "openai":
@@ -60,22 +62,34 @@ def run(provider, model):
         for ticket in tickets:
             key = ticket["ticket_id"]
             path = f"predictions/{key}.json"
-            log = dict(stage="classify", ticket_id=key, provider=provider, model=model,
-                       timestamp=datetime.now(timezone.utc).isoformat(), prompt_version=VERSION,
-                       output_artifact=path, repaired=False)
-            try:
-                raw = classify(ticket, provider, model)
-                prediction, log["repaired"] = decode(raw)
-            except (ValueError, TypeError):
-                prediction = None
-                log["error"] = "invalid JSON"
-            except (RuntimeError, OSError) as exc:
-                prediction = None
-                log["error"] = str(exc) if isinstance(exc, RuntimeError) else "network failure"
-                print(key, log["error"], file=sys.stderr)
+            for attempt in (1, 2):
+                log = dict(stage="classify", ticket_id=key, provider=provider, model=model,
+                           timestamp=datetime.now(timezone.utc).isoformat(), prompt_version=version, attempt=attempt,
+                           output_artifact=path, repaired=False)
+                try:
+                    raw = classify(ticket, provider, model, version, attempt == 2)
+                    prediction, log["repaired"] = decode(raw)
+                    issues = errors(key, prediction)
+                except (ValueError, TypeError):
+                    prediction = None
+                    log["error"] = "invalid JSON"
+                    issues = ["invalid JSON"]
+                except (RuntimeError, OSError) as exc:
+                    prediction = None
+                    log["error"] = str(exc) if isinstance(exc, RuntimeError) else "network failure"
+                    issues = []
+                    print(key, log["error"], file=sys.stderr)
+                again = bool(retry and attempt == 1 and issues)
+                if again:
+                    log["retry_reason"] = issues
+                    log["output_artifact"] = f"attempts/{key}.json"
+                    Path("attempts").mkdir(exist_ok=True)
+                    save(log["output_artifact"], prediction)
+                print(json.dumps(log), file=stream, flush=True)
+                if not again:
+                    break
             save(path, prediction)
             predictions[key], logs[key] = prediction, log
-            print(json.dumps(log), file=stream, flush=True)
     print("VALIDATE -> SCORE")
     validation, metrics = evaluate(predictions, labels, logs)
     save("validation.json", validation)
@@ -91,8 +105,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", choices=["mock", "openai"], default="mock")
     parser.add_argument("--model", default="gpt-4.1-mini")
+    parser.add_argument("--prompt", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--retry", action=argparse.BooleanOptionalAction, default=None)
     args = parser.parse_args()
     try:
-        sys.exit(run(args.provider, args.model))
+        sys.exit(run(args.provider, args.model, args.prompt, args.retry))
     except (OSError, ValueError) as exc:
         sys.exit(f"Pipeline failed: {exc}")

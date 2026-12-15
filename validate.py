@@ -4,7 +4,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from evaluation import OPTIONS, evaluate, report
+from evaluation import OPTIONS, errors, evaluate, report
 
 
 def require(condition, message):
@@ -20,7 +20,7 @@ def load(path):
 
 
 def read_logs(path, ids):
-    logs = {}
+    logs, pending = {}, {}
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         row = json.loads(line)
         where = f"{path.name} line {number}"
@@ -31,11 +31,25 @@ def read_logs(path, ids):
         key = row["ticket_id"]
         require(key in ids and key not in logs, f"{where}: unexpected or duplicate ID {key}")
         require(row.get("stage") == "classify", f"{where}: invalid stage")
-        require(row.get("output_artifact") == f"predictions/{key}.json",
+        attempt = row.get("attempt", 1)
+        require(attempt == (2 if key in pending else 1), f"{where}: unexpected attempt")
+        if key in pending:
+            require(all(row[f] == pending[key][f] for f in ("model", "provider", "prompt_version")),
+                    f"{where}: retry settings differ")
+        retry = "retry_reason" in row
+        folder = "attempts" if retry else "predictions"
+        require(row.get("output_artifact") == f"{folder}/{key}.json",
                 f"{where}: wrong prediction path")
         require(isinstance(row.get("repaired"), bool), f"{where}: invalid repair flag")
         datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
-        logs[key] = row
+        if retry:
+            require(attempt == 1, "Only one retry allowed")
+            first = load(path.parent / row["output_artifact"])
+            issues = [row["error"]] if row.get("error") else errors(key, first)
+            require(issues and issues == row["retry_reason"], "Invalid retry reason")
+            pending[key] = row
+        else:
+            logs[key] = row
     require(logs.keys() == ids, f"Missing call logs for {sorted(ids - logs.keys())}")
     return logs
 

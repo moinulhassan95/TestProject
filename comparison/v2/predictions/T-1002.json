@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1002",
+  "category": "payment_issue",
+  "priority": "high",
+  "sentiment": "frustrated",
+  "reasoning": "User reports being charged twice for one deposit, indicating a financial loss and frustration."
+}

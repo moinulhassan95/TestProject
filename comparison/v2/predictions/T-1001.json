@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1001",
+  "category": "account_verification",
+  "priority": "medium",
+  "sentiment": "frustrated",
+  "reasoning": "Withdrawal attempts are blocked due to repeated verification issues despite prior document submission."
+}

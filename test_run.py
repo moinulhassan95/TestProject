@@ -8,6 +8,9 @@ import unittest
 from unittest.mock import patch
 
 import run
+from classifier import PROMPT, prompt_for
+from compare import compare
+from validate import validate
 
 
 class PipelineTests(unittest.TestCase):
@@ -50,7 +53,7 @@ class PipelineTests(unittest.TestCase):
         prediction = dict(self.gold, priority="low", ticket_id="New-9", reasoning="Routine")
         call.return_value = "```json\n" + json.dumps(prediction) + "\n```"
         self.assertEqual(run.run("openai", "example"), 0)
-        call.assert_called_once_with(self.ticket, "openai", "example")
+        call.assert_called_once_with(self.ticket, "openai", "example", "v1", False)
         self.assertTrue(json.loads(Path("llm_calls.jsonl").read_text())["repaired"])
         rates = json.loads(Path("metrics.json").read_text())["rates"]
         self.assertEqual(rates["category_accuracy"], 1)
@@ -70,3 +73,66 @@ class PipelineTests(unittest.TestCase):
             run.save("tickets.json", batch)
             with self.assertRaises(ValueError):
                 run.load_inputs()
+
+    def answer(self, **changes):
+        row = dict(self.gold, ticket_id="New-9", reasoning="A login issue.")
+        row.update(changes)
+        return json.dumps(row)
+
+    def test_prompt_versions(self):
+        self.assertEqual(prompt_for("v1"), PROMPT)
+        self.assertTrue(prompt_for("v2").startswith(PROMPT))
+        self.assertIn("default", prompt_for("v2"))
+        self.assertIn("failed validation", prompt_for("v2", True))
+        with self.assertRaises(ValueError):
+            prompt_for("unknown")
+
+    @patch("run.classify")
+    def test_retry_and_replay(self, call):
+        for bad in ("broken", self.answer(priority="bad"), self.answer(ticket_id="wrong")):
+            call.reset_mock()
+            call.side_effect = [bad, self.answer()]
+            self.assertEqual(run.run("mock", "unused", "v2"), 0)
+            self.assertEqual(call.call_count, 2)
+            self.assertEqual(call.call_args.args[-2:], ("v2", True))
+            self.assertEqual(validate(), 1)
+            path = Path("llm_calls.jsonl")
+            first, second = path.read_text().splitlines()
+            for malformed in (first, second, first + "\n" + first, second + "\n" + first):
+                path.write_text(malformed)
+                with self.assertRaises(ValueError):
+                    validate()
+
+    @patch("run.classify")
+    def test_retry_limit(self, call):
+        call.side_effect = ["broken", "{}"]
+        self.assertEqual(run.run("mock", "unused", "v2"), 1)
+        self.assertEqual(call.call_count, 2)
+        with self.assertRaisesRegex(ValueError, "Invalid predictions"):
+            validate()
+
+    @patch("run.classify")
+    def test_no_unnecessary_retry(self, call):
+        for response, status in [(self.answer(priority="low"), 0), (RuntimeError("offline"), 1),
+                                 ("```json\n" + self.answer() + "\n```", 0)]:
+            call.reset_mock()
+            call.side_effect = [response]
+            self.assertEqual(run.run("mock", "unused", "v2"), status)
+            call.assert_called_once()
+        call.side_effect = ["broken"]
+        self.assertEqual(run.run("mock", "unused", "v2", retry=False), 1)
+
+    @patch("run.classify")
+    def test_compare(self, call):
+        os.environ["OPENAI_API_KEY"] = "fake"
+        call.side_effect = [self.answer(priority="low"), self.answer()]
+        compare("openai", "fake")
+        self.assertIn("V2 matched", Path("comparison/report.md").read_text())
+        self.assertFalse(Path("report.md").exists())
+        call.side_effect = [self.answer(), self.answer()]
+        compare("mock", "unused")
+        self.assertIn("Neither", Path("comparison/report.md").read_text())
+        call.side_effect = ["broken", "broken"]
+        with self.assertRaises(ValueError):
+            compare("mock", "unused")
+        self.assertFalse(Path("comparison/report.md").exists())

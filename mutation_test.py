@@ -19,26 +19,29 @@ def main():
         baseline = suite(root)
         if baseline.returncode:
             sys.exit(baseline.stderr)
-        module = root / "evaluation.py"
-        source = module.read_text()
         mutations = [
-            ("exact match", "all(matches.values())", "any(matches.values())",
+            ("evaluation.py", "exact match", "all(matches.values())", "any(matches.values())",
              "test_live_contract_and_partial_match"),
-            ("JSON repair", "if repaired:", "if False:",
+            ("evaluation.py", "JSON repair", "if repaired:", "if False:",
              "test_decode_repairs_only_complete_fences"),
+            ("run.py", "retry disabled", "retry and attempt == 1", "False and attempt == 1",
+             "test_retry_and_replay"),
         ]
-        for name, before, after, expected in mutations:
+        for filename, name, before, after, expected in mutations:
+            module = root / filename
+            source = module.read_text()
             if source.count(before) != 1:
                 sys.exit(f"{name} mutation target has changed")
             module.write_text(source.replace(before, after))
             mutant = suite(root)
+            module.write_text(source)
             print(mutant.stderr)
             detected = any(line.startswith((f"FAIL: {expected} ", f"ERROR: {expected} "))
                            for line in mutant.stderr.splitlines())
             if mutant.returncode != 1 or not detected:
                 sys.exit(f"{name} mutation was not caught by {expected}")
             print(f"Mutation caught: {name}")
-        print("Both mutations caught. The original source is unchanged.")
+        print("All mutations caught. The original source is unchanged.")
 
 
 if __name__ == "__main__":

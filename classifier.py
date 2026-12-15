@@ -46,7 +46,28 @@ def _http_error(exc):
     return message
 
 
-def classify(ticket, provider, model):
+def prompt_for(version, retry=False):
+    prompt = PROMPT
+    if version == "v2":
+        prompt += """
+Sentiment evidence takes precedence over assumptions about severity.
+Use urgent only for an explicit deadline or request for immediate action.
+Use frustrated for expressed dissatisfaction, repeated failed attempts or a
+complaint about a concrete loss such as an incorrect charge. Otherwise default
+to neutral. A factual description of a malfunction alone is neutral.
+Examples: "The page goes blank" is neutral. "It failed again after three tries"
+is frustrated. "Please fix this before my meeting in ten minutes" is urgent."""
+    elif version != "v1":
+        raise ValueError("Unknown prompt version")
+    if retry:
+        prompt += """
+The previous output failed validation. Return one bare JSON object with exactly
+ticket_id, category, priority, sentiment and reasoning. Copy the original ID,
+use only allowed labels and provide a nonempty explanation. No code fences."""
+    return prompt
+
+
+def classify(ticket, provider, model, version="v1", retry=False):
     if provider == "mock":
         return simulate(ticket)
     if provider != "openai":
@@ -54,7 +75,7 @@ def classify(ticket, provider, model):
     if not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError("OPENAI_API_KEY is missing")
     payload = {"model": model, "response_format": {"type": "json_object"},
-               "messages": [{"role": "system", "content": PROMPT},
+               "messages": [{"role": "system", "content": prompt_for(version, retry)},
                             {"role": "user", "content": json.dumps(ticket)}]}
     request = urllib.request.Request(
         "https://api.openai.com/v1/chat/completions", data=json.dumps(payload).encode(),
