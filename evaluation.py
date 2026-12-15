@@ -98,6 +98,12 @@ def report(validation, metrics, log):
         lines.append("- Inspect failed calls and replay invalid outputs through the schema validator.")
     if failures["priority mismatch"]:
         lines.append("- Define priority thresholds for blocked funds, access issues and routine requests.")
-    lines += ["- Add contrasting examples for neutral requests and explicit frustration.",
-              "- Test tickets with both payment and verification issues to check which category takes precedence."]
+    if failures["sentiment mismatch"] and log.get("prompt_version") == "v1":
+        lines.append("- Compare V1 with V2’s sentiment examples on the same tickets. Check whether priority changes too.")
+    else:
+        lines.append("- Check whether neutral descriptions and explicit complaints stay distinct across repeated runs.")
+    if failures["category mismatch"]:
+        lines.append("- Review category errors against the stated blocker before changing the category rules.")
+    else:
+        lines.append("- Extend the payment and verification checks to cases where the cause of the hold is unclear.")
     return "\n".join(lines) + "\n"

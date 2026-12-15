@@ -29,5 +29,5 @@ Removed Markdown fences from 0 responses. Invalid outputs count as misses on eve
 ## Next improvements
 
 - Define priority thresholds for blocked funds, access issues and routine requests.
-- Add contrasting examples for neutral requests and explicit frustration.
-- Test tickets with both payment and verification issues to check which category takes precedence.
+- Check whether neutral descriptions and explicit complaints stay distinct across repeated runs.
+- Extend the payment and verification checks to cases where the cause of the hold is unclear.

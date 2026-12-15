@@ -1,6 +1,7 @@
 """Neither provider receives gold labels."""
 import json
 import os
+import re
 import ssl
 import sys
 import urllib.error
@@ -103,6 +104,12 @@ def simulate(ticket):
     def has(*terms):
         return any(term in text for term in terms)
 
+    # A completed identity check can be background information.
+    completed = re.search(
+        r"\b(?:identity )?verification (?:is |was |has been )?(?:complete|completed|approved|passed)\b",
+        text)
+    if completed and not has("until ", "pending", "required", "blocked by", "on hold"):
+        text = text[:completed.start()] + text[completed.end():]
     groups = {
         "account_verification": ("verification", "kyc", "verify", "identity"),
         "payment_issue": ("payment", "deposit", "withdraw", "charged", "refund", "debit"),

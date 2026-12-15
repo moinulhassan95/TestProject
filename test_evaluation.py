@@ -43,3 +43,17 @@ class EvaluationTests(unittest.TestCase):
         for item in ('Offline simulation', 'fences from 1', 'priority mismatch (1)',
                      'invalid JSON (1)', 'Define priority thresholds', 'Inspect failed calls'):
             self.assertIn(item, result)
+
+    def test_recommendations_follow_version_and_errors(self):
+        gold = {"A": dict(category="other", priority="low", sentiment="neutral")}
+        prediction = dict(gold["A"], sentiment="frustrated", ticket_id="A", reasoning="Complaint")
+        log = dict(provider="openai", model="test", repaired=False, prompt_version="v1")
+        def render():
+            return report(*evaluate({"A": prediction}, gold, {"A": log}), log)
+        self.assertIn("Compare V1", render())
+        self.assertIn("cause of the hold", render())
+        log["prompt_version"] = "v2"
+        prediction["category"] = "payment_issue"
+        self.assertNotIn("Compare V1", render())
+        self.assertIn("Review category errors", render())
+        self.assertIn("repeated runs", render())

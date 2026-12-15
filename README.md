@@ -67,3 +67,9 @@ The script prints the expected failures and exits successfully only when all thr
 4. Run validate.py to recompute results locally and detect missing, invalid or inconsistent artifacts. Invalid predictions cause both commands to exit nonzero. Never interpret provider failures as a measure of model quality.
 
 The three examples are a smoke test. Use a larger independently labeled set before relying on observed accuracy. Review generated files for sensitive data before sharing.
+
+## Tickets with overlapping issues
+
+Choose one category based on what is blocking the customer. A withdrawal held for identity checks belongs to account verification. A duplicate debit after verification has cleared belongs to payments.
+
+The offline suite checks both examples. Run `RUN_LIVE_OVERLAP=1 python3 -m unittest -v test_overlap` to also check V1 against OpenAI with two paid calls. These isolated test fixtures do not change the evaluation dataset or its scores.

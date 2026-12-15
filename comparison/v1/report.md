@@ -27,5 +27,5 @@ Removed Markdown fences from 0 responses. Invalid outputs count as misses on eve
 
 ## Next improvements
 
-- Add contrasting examples for neutral requests and explicit frustration.
-- Test tickets with both payment and verification issues to check which category takes precedence.
+- Compare V1 with V2’s sentiment examples on the same tickets. Check whether priority changes too.
+- Extend the payment and verification checks to cases where the cause of the hold is unclear.
