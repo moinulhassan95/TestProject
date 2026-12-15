@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1001",
+  "category": "account_verification",
+  "priority": "high",
+  "sentiment": "frustrated",
+  "reasoning": "Local rules detected account verification language."
+}

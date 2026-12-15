@@ -1,0 +1,21 @@
+{
+  "valid": 3,
+  "invalid": 0,
+  "tickets": {
+    "T-1001": {
+      "valid": true,
+      "errors": [],
+      "repaired": false
+    },
+    "T-1002": {
+      "valid": true,
+      "errors": [],
+      "repaired": false
+    },
+    "T-1003": {
+      "valid": true,
+      "errors": [],
+      "repaired": false
+    }
+  }
+}

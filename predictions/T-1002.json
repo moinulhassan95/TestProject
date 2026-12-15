@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1002",
+  "category": "payment_issue",
+  "priority": "high",
+  "sentiment": "frustrated",
+  "reasoning": "Local rules detected payment issue language."
+}

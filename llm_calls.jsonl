@@ -1,0 +1,3 @@
+{"stage": "classify", "ticket_id": "T-1001", "provider": "mock", "model": "keyword-rules", "timestamp": "2026-12-15T15:02:19.492498+00:00", "prompt_version": "v1", "output_artifact": "predictions/T-1001.json", "repaired": false}
+{"stage": "classify", "ticket_id": "T-1002", "provider": "mock", "model": "keyword-rules", "timestamp": "2026-12-15T15:02:19.492927+00:00", "prompt_version": "v1", "output_artifact": "predictions/T-1002.json", "repaired": false}
+{"stage": "classify", "ticket_id": "T-1003", "provider": "mock", "model": "keyword-rules", "timestamp": "2026-12-15T15:02:19.493081+00:00", "prompt_version": "v1", "output_artifact": "predictions/T-1003.json", "repaired": false}
