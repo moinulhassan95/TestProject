@@ -1,0 +1,17 @@
+{
+  "T-1001": {
+    "category": "account_verification",
+    "priority": "high",
+    "sentiment": "frustrated"
+  },
+  "T-1002": {
+    "category": "payment_issue",
+    "priority": "high",
+    "sentiment": "frustrated"
+  },
+  "T-1003": {
+    "category": "login_access",
+    "priority": "medium",
+    "sentiment": "neutral"
+  }
+}
