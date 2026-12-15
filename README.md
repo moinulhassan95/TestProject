@@ -9,7 +9,7 @@ python3 -m unittest
 python3 mutation_test.py
 ```
 
-The default provider is an offline keyword simulator. The checked-in report demonstrates the file format. Mock scores do not measure AI performance. The mutation check runs a passing baseline, changes exact match from all fields to any field in a disposable copy and expects a specific assertion to fail. The command succeeds only if the test detects the bug.
+The default provider is an offline keyword simulator. The checked-in report demonstrates the file format. Mock scores do not measure AI performance. The mutation checks run offline in disposable copies.
 
 ## Live run
 
@@ -21,6 +21,25 @@ python3 validate.py
 ```
 
 Replace tickets.json and labels.json together using the supplied examples. IDs must be unique and safe as filenames. Only the original ticket and classification instructions go to the model. Gold labels stay local.
+
+## Invalid JSON handling
+
+We chose **deterministic repair** to keep each ticket to one model call. The pipeline never retries a request or asks the model to guess missing fields.
+
+1. If the entire response is wrapped in one complete Markdown code fence (plain or labeled JSON), remove the fence and parse the contents. A successful repair sets `repaired` to `true` in `llm_calls.jsonl` and `validation.json`.
+2. Reject malformed JSON, duplicate keys, nonstandard constants such as NaN, and extra text. If parsing fails, save JSON `null` in the prediction file and log the error.
+3. Check parsed predictions against the schema and source ticket ID. Keep schema violations intact for inspection. Record failures in `validation.json` and count invalid predictions as misses on every metric.
+
+## Mutation testing
+
+Run `python3 mutation_test.py` to check whether the existing tests detect two deliberate bugs. After a passing baseline, the script changes one rule at a time in a temporary copy.
+
+| Deliberate bug | Expected detection |
+|---|---|
+| Accept any matching label as an exact match | The partial-match test fails |
+| Skip Markdown fence removal | The JSON repair test fails |
+
+The script prints the expected failures and exits successfully only when both bugs are caught. It leaves the working files unchanged.
 
 ## Inspect a run
 

@@ -1,4 +1,4 @@
-"""Check that a partial match cannot pass as an exact match."""
+"""Verify that tests catch scoring and JSON repair regressions."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -21,15 +21,24 @@ def main():
             sys.exit(baseline.stderr)
         module = root / "evaluation.py"
         source = module.read_text()
-        before = "all(matches.values())"
-        if source.count(before) != 1:
-            sys.exit("Exact-match mutation target has changed")
-        module.write_text(source.replace(before, "any(matches.values())"))
-        mutant = suite(root)
-        print(mutant.stderr)
-        if mutant.returncode != 1 or "FAIL: test_live_contract_and_partial_match" not in mutant.stderr:
-            sys.exit("Mutation was not caught by the partial-match test")
-        print("Mutation caught. The original source is unchanged.")
+        mutations = [
+            ("exact match", "all(matches.values())", "any(matches.values())",
+             "test_live_contract_and_partial_match"),
+            ("JSON repair", "if repaired:", "if False:",
+             "test_decode_repairs_only_complete_fences"),
+        ]
+        for name, before, after, expected in mutations:
+            if source.count(before) != 1:
+                sys.exit(f"{name} mutation target has changed")
+            module.write_text(source.replace(before, after))
+            mutant = suite(root)
+            print(mutant.stderr)
+            detected = any(line.startswith((f"FAIL: {expected} ", f"ERROR: {expected} "))
+                           for line in mutant.stderr.splitlines())
+            if mutant.returncode != 1 or not detected:
+                sys.exit(f"{name} mutation was not caught by {expected}")
+            print(f"Mutation caught: {name}")
+        print("Both mutations caught. The original source is unchanged.")
 
 
 if __name__ == "__main__":
