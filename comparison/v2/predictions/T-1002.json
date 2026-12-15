@@ -3,5 +3,5 @@
   "category": "payment_issue",
   "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "User reports being charged twice for one deposit, indicating a financial loss and frustration."
+  "reasoning": "The customer reports a duplicate debit causing financial loss."
 }

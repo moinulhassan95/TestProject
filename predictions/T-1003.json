@@ -3,5 +3,5 @@
   "category": "login_access",
   "priority": "medium",
   "sentiment": "frustrated",
-  "reasoning": "User cannot reset password due to immediate link expiration, blocking access."
+  "reasoning": "User cannot reset password due to reset link expiring immediately, causing access disruption."
 }

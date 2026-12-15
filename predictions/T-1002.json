@@ -3,5 +3,5 @@
   "category": "payment_issue",
   "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "Customer reports a duplicate card debit indicating a payment processing error causing financial loss."
+  "reasoning": "The user reports a duplicate debit, indicating a payment processing problem causing financial loss."
 }

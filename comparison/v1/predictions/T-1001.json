@@ -3,5 +3,5 @@
   "category": "account_verification",
   "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "Withdrawal requests are blocked due to repeated verification issues despite document submission."
+  "reasoning": "Withdrawal is blocked by verification despite prior document submission, causing financial access issue."
 }

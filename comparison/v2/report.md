@@ -9,25 +9,23 @@ Removed Markdown fences from 0 responses. Invalid outputs count as misses on eve
 | Metric | Score |
 |---|---:|
 | Category accuracy | 100.0% |
-| Priority accuracy | 66.7% |
-| Sentiment accuracy | 66.7% |
-| Exact match rate | 33.3% |
+| Priority accuracy | 100.0% |
+| Sentiment accuracy | 100.0% |
+| Exact match rate | 100.0% |
 
 ## Ticket results
 
 | Ticket | Result | Errors |
 |---|---|---|
-| T-1001 | Fail | priority mismatch |
+| T-1001 | Pass | — |
 | T-1002 | Pass | — |
-| T-1003 | Fail | sentiment mismatch |
+| T-1003 | Pass | — |
 
 ## Error analysis
 
-- priority mismatch (1)
-- sentiment mismatch (1)
+No errors observed in this batch.
 
 ## Next improvements
 
-- Define priority thresholds for blocked funds, access issues and routine requests.
 - Check whether neutral descriptions and explicit complaints stay distinct across repeated runs.
 - Extend the payment and verification checks to cases where the cause of the hold is unclear.

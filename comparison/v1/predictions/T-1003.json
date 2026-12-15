@@ -3,5 +3,5 @@
   "category": "login_access",
   "priority": "medium",
   "sentiment": "frustrated",
-  "reasoning": "User is unable to reset password due to an expired reset link, blocking account access."
+  "reasoning": "User cannot reset password due to immediate expiration of reset link, blocking account access."
 }

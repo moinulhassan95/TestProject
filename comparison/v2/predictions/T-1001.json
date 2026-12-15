@@ -1,7 +1,7 @@
 {
   "ticket_id": "T-1001",
   "category": "account_verification",
-  "priority": "medium",
+  "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "Withdrawal attempts are blocked due to repeated verification issues despite prior document submission."
+  "reasoning": "Withdrawal attempts fail due to verification issues despite prior document submission, blocking access to funds."
 }

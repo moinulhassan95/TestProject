@@ -3,5 +3,5 @@
   "category": "payment_issue",
   "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "Customer reports a duplicate debit causing financial loss."
+  "reasoning": "The customer reports a duplicate debit causing financial loss."
 }

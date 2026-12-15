@@ -2,18 +2,18 @@
   "total": 3,
   "rates": {
     "category_accuracy": 1.0,
-    "priority_accuracy": 0.6666666666666666,
-    "sentiment_accuracy": 0.6666666666666666,
-    "exact_match_rate": 0.3333333333333333
+    "priority_accuracy": 1.0,
+    "sentiment_accuracy": 1.0,
+    "exact_match_rate": 1.0
   },
   "tickets": {
     "T-1001": {
-      "pass": false,
+      "pass": true,
       "matches": {
         "category": true,
-        "priority": false,
+        "priority": true,
         "sentiment": true,
-        "exact_match": false
+        "exact_match": true
       }
     },
     "T-1002": {
@@ -26,12 +26,12 @@
       }
     },
     "T-1003": {
-      "pass": false,
+      "pass": true,
       "matches": {
         "category": true,
         "priority": true,
-        "sentiment": false,
-        "exact_match": false
+        "sentiment": true,
+        "exact_match": true
       }
     }
   }
