@@ -21,8 +21,11 @@ Use payment_issue if verification has cleared and a payment problem remains,
 such as a duplicate debit. Ignore resolved issues mentioned as background.
 Distinguish order execution from payment processing. Use other only when no
 category fits.
-Financial loss, duplicate debits or blocked funds are high priority, access disruptions
-medium, routine inquiries low. Judge sentiment independently. Use urgent for explicit
+Choose priority by impact, independently of category. Apply the highest matching
+level first. High: financial loss, duplicate debits, or blocked funds. A failed
+withdrawal that prevents access to money is high even when verification is the
+cause. Medium: access disruptions without stated financial impact. Low: routine
+questions. Do not infer blocked funds from a login problem alone. Judge sentiment independently. Use urgent for explicit
 time pressure, frustrated for complaints or repeated failures, neutral for factual
 requests. A description of how fast an error occurs alone does not indicate urgency.
 """ + json.dumps(OPTIONS)

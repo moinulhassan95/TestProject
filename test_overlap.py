@@ -27,6 +27,16 @@ class OverlapTests(unittest.TestCase):
     def test_offline_overlap(self):
         self.check_categories("mock", "v1")
 
+    def test_shared_priority_rules(self):
+        for version in ("v1", "v2"):
+            for retry in (False, True):
+                with self.subTest(version=version, retry=retry):
+                    prompt = " ".join(prompt_for(version, retry).split())
+                    self.assertIn("Apply the highest matching level first", prompt)
+                    self.assertIn("high even when verification is the cause", prompt)
+                    self.assertIn("Medium: access disruptions without stated financial impact", prompt)
+                    self.assertIn("Do not infer blocked funds from a login problem alone", prompt)
+
     def test_shared_category_rules(self):
         for version in ("v1", "v2"):
             for retry in (False, True):

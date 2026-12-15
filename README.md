@@ -1,6 +1,6 @@
 # Support ticket evaluation
 
-**V1 is the default prompt. V2 is an experimental candidate.** In the [three-ticket comparison before the shared category clarification and V2 sentiment revision](comparison/report.md), V2 matched V1 on sentiment but scored lower on priority and exact match. We keep V1 as the baseline while we evaluate V2 further.
+**V1 is the default prompt. V2 is experimental.** The [checked-in comparison](comparison/report.md) predates the latest prompt revisions. Run `python3 compare.py --provider openai` to evaluate both current prompts. Live results can vary, and the small sample is intended for workflow verification.
 
 For a live V1 evaluation, run `python3 run.py --provider openai`. To try V2, explicitly add `--prompt v2`. Running without a provider uses the offline simulator.
 
