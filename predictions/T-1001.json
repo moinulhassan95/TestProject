@@ -3,5 +3,5 @@
   "category": "account_verification",
   "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "Local rules detected account verification language."
+  "reasoning": "Withdrawal attempts blocked due to repeated verification issues despite document upload."
 }

@@ -3,5 +3,5 @@
   "category": "payment_issue",
   "priority": "high",
   "sentiment": "frustrated",
-  "reasoning": "Local rules detected payment issue language."
+  "reasoning": "Customer reports a duplicate card debit indicating a payment processing error causing financial loss."
 }

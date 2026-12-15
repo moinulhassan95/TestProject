@@ -2,6 +2,6 @@
   "ticket_id": "T-1003",
   "category": "login_access",
   "priority": "medium",
-  "sentiment": "neutral",
-  "reasoning": "Local rules detected login access language."
+  "sentiment": "frustrated",
+  "reasoning": "User cannot reset password due to immediate link expiration, blocking access."
 }
