@@ -9,15 +9,28 @@ OPTIONS = {
 }
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise json.JSONDecodeError("duplicate JSON key", key, 0)
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise json.JSONDecodeError("non-finite JSON number", value, 0)
+
+
 def decode(raw):
-    """Allow one repair for a single Markdown code fence."""
-    try:
-        return json.loads(raw), False
-    except json.JSONDecodeError:
-        lines = raw.strip().splitlines()
-        if len(lines) >= 3 and lines[0].lower() in ("\x60\x60\x60json", "\x60\x60\x60") and lines[-1] == "\x60\x60\x60":
-            return json.loads("\n".join(lines[1:-1])), True
-        raise
+    """Strip one complete Markdown fence without guessing missing fields."""
+    lines = raw.strip().splitlines()
+    repaired = (len(lines) >= 3 and lines[0].lower() in ("```json", "```")
+                and lines[-1] == "```")
+    if repaired:
+        raw = "\n".join(lines[1:-1])
+    value = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+    return value, repaired
 
 
 def errors(key, prediction):
@@ -49,6 +62,8 @@ def evaluate(predictions, labels, logs):
         counts.update(matches)
         rows[key] = {"pass": matches["exact_match"], "matches": matches}
     total = len(rows)
+    if not total:
+        raise ValueError("At least one ticket is required for scoring")
     valid = sum(c["valid"] for c in checks.values())
     rates = {f + "_accuracy": counts[f] / total for f in OPTIONS}
     rates["exact_match_rate"] = counts["exact_match"] / total
@@ -62,6 +77,9 @@ def report(validation, metrics, log):
              f"{metrics['total']} tickets processed · {validation['valid']} valid · {validation['invalid']} invalid", ""]
     if log["provider"] == "mock":
         lines += ["Offline simulation. These scores describe the local rules only.", ""]
+    repaired = sum(check["repaired"] for check in validation["tickets"].values())
+    lines += [f"Removed Markdown fences from {repaired} responses. "
+              "Invalid outputs count as misses on every metric.", ""]
     lines += ["| Metric | Score |", "|---|---:|"]
     for field, value in metrics["rates"].items():
         lines.append(f"| {field.replace('_', ' ').capitalize()} | {value:.1%} |")
@@ -75,8 +93,11 @@ def report(validation, metrics, log):
         lines.append(f"| {safe} | {'Pass' if row['pass'] else 'Fail'} | {', '.join(issues) or '—'} |")
     lines += ["", "## Error analysis", ""]
     lines += [f"- {s} ({n})" for s, n in failures.most_common()] or ["No errors observed in this batch."]
-    lines += ["", "## Next improvements", "",
-              "- Add contrasting examples for neutral requests and explicit frustration.",
-              "- Test tickets with both payment and verification issues to check which category takes precedence.",
-              "- Add a regression set with missing fields and mismatched IDs before changing the prompt."]
+    lines += ["", "## Next improvements", ""]
+    if validation["invalid"]:
+        lines.append("- Inspect failed calls and replay invalid outputs through the schema validator.")
+    if failures["priority mismatch"]:
+        lines.append("- Define priority thresholds for blocked funds, access issues and routine requests.")
+    lines += ["- Add contrasting examples for neutral requests and explicit frustration.",
+              "- Test tickets with both payment and verification issues to check which category takes precedence."]
     return "\n".join(lines) + "\n"
