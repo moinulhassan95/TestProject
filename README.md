@@ -1,5 +1,9 @@
 # Support ticket evaluation
 
+**V1 is the default prompt. V2 is an experimental candidate.** In the [three-ticket comparison](comparison/report.md), V2 matched V1 on sentiment but scored lower on priority and exact match. We keep V1 as the baseline while we evaluate V2 further.
+
+For a live V1 evaluation, run `python3 run.py --provider openai`. To try V2, explicitly add `--prompt v2`. Running without a provider uses the offline simulator.
+
 Run from the repository root with Python 3.10 or newer. No package installation is required.
 
 ```sh
