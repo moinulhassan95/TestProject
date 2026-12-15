@@ -1,6 +1,6 @@
 # Support ticket evaluation
 
-**V1 is the default prompt. V2 is an experimental candidate.** In the [three-ticket comparison before the latest V2 sentiment revision](comparison/report.md), V2 matched V1 on sentiment but scored lower on priority and exact match. We keep V1 as the baseline while we evaluate V2 further.
+**V1 is the default prompt. V2 is an experimental candidate.** In the [three-ticket comparison before the shared category clarification and V2 sentiment revision](comparison/report.md), V2 matched V1 on sentiment but scored lower on priority and exact match. We keep V1 as the baseline while we evaluate V2 further.
 
 For a live V1 evaluation, run `python3 run.py --provider openai`. To try V2, explicitly add `--prompt v2`. Running without a provider uses the offline simulator.
 
@@ -70,6 +70,6 @@ The three examples are a smoke test. Use a larger independently labeled set befo
 
 ## Tickets with overlapping issues
 
-Choose one category based on what is blocking the customer. A withdrawal held for identity checks belongs to account verification. A duplicate debit after verification has cleared belongs to payments.
+V1 and V2 both choose one category based on what is blocking the customer. A withdrawal held for identity checks belongs to account verification. A duplicate debit after verification has cleared belongs to payments.
 
-The offline suite checks both examples. Run `RUN_LIVE_OVERLAP=1 python3 -m unittest -v test_overlap` to also check V1 against OpenAI with two paid calls. These isolated test fixtures do not change the evaluation dataset or its scores.
+The offline suite checks both examples. Run `RUN_LIVE_OVERLAP=1 python3 -m unittest -v test_overlap` to also check V1 and V2 against OpenAI with four paid calls. These isolated test fixtures do not change the evaluation dataset or its scores.
